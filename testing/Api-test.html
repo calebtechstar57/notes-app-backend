@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <button onclick="handleLogout()">logout</button>
+    <button onclick="handleGetNotes()">get Notes</button>
+    <input type="text" class="input-field" />
+    <button onclick="deleteNote()">Delete note</button>
+    <p class="output-field">output</p>
+  </body>
+  <script>
+    const input = document.querySelector(".input-field");
+    const output = document.querySelector(".output-field");
+
+    output.style.color = "green";
+    async function deleteNote() {
+      const inputText = input.value;
+      if (!inputText) return;
+
+      try {
+        const res = await fetch(
+          `http://127.0.0.1:5000/api/notes/${inputText}`,
+          {
+            method: "DELETE",
+            credentials: "include",
+          },
+        );
+        const data = await res.json();
+        console.log(data);
+      } catch (error) {
+        console.error(error);
+      }
+
+      // output.textContent = data
+    }
+    async function handleLogout() {
+      const res = await fetch("http://127.0.0.1:5000/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+      const data = await res.json();
+      console.log(data);
+    }
+    const token =
+      " eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OWYxYTg3YTk0NDQ5YzA3ZjczNDdmNzMiLCJ0b2tlblZlcnNpb24iOjMsImlhdCI6MTc4Mjc5NjQxNiwiZXhwIjoxNzgzNDAxMjE2fQ.HEzlajgEOoc0NfuMTexxU000NdmWjUWytPVn9HVaYdI";
+    async function handleGetNotes() {
+      const res = await fetch("http://127.0.0.1:5000/api/notes/", {
+        method: "GET",
+        headers: {
+          Authorization: `${token}`,
+        },
+      });
+      const data = await res.json();
+      console.log(data);
+    }
+    // fetch("http://localhost:5000/ping")
+    //   .then((res) => res.json())
+    //   .then((data) => {
+    //     console.log(data);
+    //   });
+
+    // fetch("http://localhost:5000/api/auth/signup", {
+    //   method: "POST",
+    //   credentials: "include", // 🔥 required for cookies
+    //   headers: {
+    //     "Content-Type": "application/json",
+    //   },
+    //   body: JSON.stringify({
+    //     name: "mark zuck",
+    //     email: "markzuck@gmail.com",
+    //     password: "12345678",
+    //   }),
+    // })
+    //   .then((res) => res.json())
+    //   .then((data) => {
+    //     console.log(data);
+    //   });
+
+    fetch("http://127.0.0.1:5000/api/auth/login", {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email: "markzuck@gmail.com",
+        password: "12345678",
+      }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        console.log(data);
+        return fetch("http://127.0.0.1:5000/api/notes/", {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            title: "Guide to Cooking",
+            content:
+              "Recipes are a set of instructions for preparing a particular dish, including a list of the ingredients required.",
+          }),
+        });
+      })
+      .then((res) => res.json())
+      .then((data) => {
+        fetch("http://127.0.0.1:5000/api/notes/stats/summary", {
+          method: "GET",
+          credentials: "include",
+        })
+          .then((res) => res.json())
+          .then((note) => {
+            console.log(note);
+            fetch(
+              "http://127.0.0.1:5000/api/notes/search?q= graduation plans",
+              {
+                credentials: "include",
+                method: "GET",
+              },
+            )
+              .then((res) => res.json())
+              .then((data) => {
+                console.log(data);
+                fetch("http://127.0.0.1:5000/api/auth/me", {
+                  method: "GET",
+                  credentials: "include",
+                })
+                  .then((res) => res.json())
+                  .then((data) => {
+                    console.log(data);
+                  });
+              });
+          });
+      });
+  </script>
+</html>
